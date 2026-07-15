@@ -22,6 +22,8 @@
             <label for="role" class="form-label">Perfil</label>
             <select name="role" id="role" class="form-select">
                 <option value="user" <?= $user['role'] === 'user' ? 'selected' : '' ?>>Usuário</option>
+                <option value="seller" <?= $user['role'] === 'seller' ? 'selected' : '' ?>>Vendedor</option>
+                <option value="manager" <?= $user['role'] === 'manager' ? 'selected' : '' ?>>Gerente</option>
                 <option value="admin" <?= $user['role'] === 'admin' ? 'selected' : '' ?>>Administrador</option>
             </select>
         </div>

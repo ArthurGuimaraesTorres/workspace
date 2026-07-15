@@ -15,6 +15,8 @@
             <label for="role" class="form-label">Perfil*</label> 
             <select name="role" id="role" class="form-select" required>
                 <option value="user">Usuário</option>
+                <option value="seller">Vendedor</option>
+                <option value="manager">Gerente</option>
                 <option value="admin">Administrador</option>
             </select>
         </div>

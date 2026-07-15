@@ -4,7 +4,10 @@
     <div class="col-md-3">
         <h1 class="h3 mb-4">Gerenciar Usuários</h1>
 
-        <a href="?page=admin_create_users">Criar Usuário</a>
+        <a href="?page=admin_create_users" class="btn btn-primary mb-4">
+            <i class="bi bi-person-plus-fill me-1"></i>
+            Criar Usuário
+        </a>
     </div>
 
     <form method="GET" action="index.php" class="row g-3 mb-4">
@@ -27,6 +30,8 @@
             <select name="role" id="role" class="form-select">
                 <option value="">Todos</option>
                 <option value="user" <?= ($filters['role'] ?? '') === 'user' ? 'selected' : '' ?>>Usuário</option>
+                <option value="seller" <?= ($filters['role'] ?? '') === 'seller' ? 'selected' : '' ?>>Vendedor</option>
+                <option value="manager" <?= ($filters['role'] ?? '') === 'manager' ? 'selected' : '' ?>>Gerente</option>
                 <option value="admin" <?= ($filters['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrador</option>
             </select>
         </div>
