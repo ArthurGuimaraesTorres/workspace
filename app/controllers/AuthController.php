@@ -25,7 +25,11 @@
                 header('Location: ?page=home');
                 exit;
             } else {
-                echo "E-mail ou senha inválidos.";
+                $_SESSION['error_message'] = 'E-mail ou senha inválidos.';
+                $_SESSION['old_input'] = ['email' => $email];
+
+                header('Location: ?page=login');
+                exit;
             }
         }
 
@@ -41,10 +45,19 @@
             $password = $_POST['password'] ?? '';
 
             if ($this->userModel->create($name, $email, $password)) {
+                $_SESSION['success_message'] = 'Conta criada com sucesso. Faça login para continuar.';
+
                 header('Location: ?page=login');
                 exit;
             } else {
-                echo "Erro ao registrar usuário.";
+                $_SESSION['error_message'] = 'Não foi possível criar a conta.';
+                $_SESSION['old_input'] = [
+                    'name' => $name,
+                    'email' => $email,
+                ];
+
+                header('Location: ?page=register');
+                exit;
             }
         }
 
@@ -61,6 +74,8 @@
             }
 
             if (!in_array($_SESSION['role'] ?? '', $roles, true)) {
+                $_SESSION['error_message'] = 'Você não tem permissão para acessar essa página.';
+
                 header('Location: ?page=home');
                 exit;
             }

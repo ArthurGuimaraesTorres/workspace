@@ -36,10 +36,15 @@
             $password = $_POST['password'] ?? '';
 
             if ($this->userModel->createForAdmin($name, $email, $role, $password)) {
+                $_SESSION['success_message'] = 'Usuário criado com sucesso.';
+
                 header('Location: ?page=admin_users');
                 exit;
             } else {
-                echo 'Erro ao registrar usuário.';
+                $_SESSION['error_message'] = 'Não foi possível criar o usuário.';
+
+                header('Location: ?page=admin_create_users');
+                exit;
             }
         }
 
@@ -50,8 +55,10 @@
             $user = $this->userModel->findById($id);
 
             if (!$user) {
-                echo 'Usuário não encontrado.';
-                return;
+                $_SESSION['error_message'] = 'Usuário não encontrado.';
+
+                header('Location: ?page=admin_users');
+                exit;
             }
 
             require __DIR__ . '/../views/admin/update_users.php';
@@ -70,6 +77,10 @@
             if ($updated && !empty($password)) {
                 $this->userModel->updatePassword($id, $password);
             }
+
+            $_SESSION[$updated ? 'success_message' : 'error_message'] = $updated
+                ? 'Usuário atualizado com sucesso.'
+                : 'Não foi possível atualizar o usuário.';
 
             header('Location: ?page=admin_users');
             exit;

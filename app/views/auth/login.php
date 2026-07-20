@@ -1,5 +1,7 @@
 <?php
     $hideNavbar = true;
+    $oldInput = $_SESSION['old_input'] ?? [];
+    unset($_SESSION['old_input']);
     require __DIR__ . '/../layouts/header.php';
 ?>
 
@@ -8,7 +10,8 @@
     <form action="?page=login_submit" method="POST" class="w-50">
         <div class="mb-3">
             <label for="email" class="form-label">E-mail</label>
-            <input type="email" class="form-control" id="email" name="email" required>
+            <input type="email" class="form-control" id="email" name="email"
+                value="<?= htmlspecialchars($oldInput['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
         </div>
         <div class="mb-3">
             <label for="password" class="form-label">Senha</label>

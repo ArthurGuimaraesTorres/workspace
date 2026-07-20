@@ -100,7 +100,7 @@
                     name = :name,
                     brand = :brand,
                     model_year = :model_year,
-                    default_price = :default_price,
+                    default_price = :default_price
                 WHERE id = :id
             ");
 

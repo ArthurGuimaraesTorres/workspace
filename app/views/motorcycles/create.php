@@ -1,4 +1,8 @@
-<?php require __DIR__ . '/../layouts/header.php'; ?>
+<?php
+    $oldInput = $_SESSION['old_input'] ?? [];
+    unset($_SESSION['old_input']);
+    require __DIR__ . '/../layouts/header.php';
+?>
 
 <div class="container mt-4">
     <h1 class="h3 mb-4">Criar Modelo</h1>
@@ -8,19 +12,21 @@
             <label for="brand" class="form_label">Marca</label>
             <select name="brand" id="brand" class="form-select" required>
                 <option value="">Selecione</option>
-                <option value="honda">Honda</option>
+                <option value="honda" <?= ($oldInput['brand'] ?? '') === 'honda' ? 'selected' : '' ?>>Honda</option>
             </select>
         </div>
 
         <div class="mb-3">
             <label for="name" class="form-label">Modelo</label>
             <input type="text" name="name" id="name" class="form-control"
+                value="<?= htmlspecialchars($oldInput['name'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 placeholder="Insira o nome do modelo de moto" required>
         </div>
 
         <div class="mb-3">
             <label for="code" class="form-label">Código</label>
             <input type="text" name="code" id="code" class="form-control"
+                value="<?= htmlspecialchars($oldInput['code'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 placeholder="Insira um código interno para o modelo" required>
         </div>
 
@@ -40,7 +46,8 @@
 
                 for ($year = $maximumYear; $year >= 2000; $year--):
                 ?>
-                    <option value="<?= $year ?>">
+                    <option value="<?= $year ?>"
+                        <?= (int) ($oldInput['model_year'] ?? 0) === $year ? 'selected' : '' ?>>
                         <?= $year ?>
                     </option>
                 <?php endfor; ?>
@@ -65,6 +72,7 @@
                 type="hidden" 
                 name="default_price" 
                 id="default_price"
+                value="<?= htmlspecialchars($oldInput['default_price'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
             >
         </div>
 

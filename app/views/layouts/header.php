@@ -1,6 +1,11 @@
 <?php 
 
     $currentPage = $_GET['page'] ?? 'home'; 
+
+    $successMessage = $_SESSION['success_message'] ?? null;
+    $errorMessage = $_SESSION['error_message'] ?? null;
+
+    unset($_SESSION['success_message'], $_SESSION['error_message']);
     
     $roleLabels = [
         'user' => 'Usuário',
@@ -144,5 +149,23 @@
             </div>
             <?php endif; ?>
         </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($successMessage || $errorMessage): ?>
+    <div class="container mt-3">
+        <?php if ($successMessage): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($errorMessage): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+        <?php endif; ?>
     </div>
     <?php endif; ?>

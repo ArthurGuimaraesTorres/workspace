@@ -32,6 +32,16 @@
             $brand = trim($_POST['brand'] ?? '');
             $name = trim($_POST['name'] ?? '');
             $code = trim($_POST['code'] ?? '');
+            $defaultPrice = $_POST['default_price'] ?? '';
+
+            $_SESSION['old_input'] = [
+                'brand' => $brand,
+                'name' => $name,
+                'code' => $code,
+                'model_year' => $_POST['model_year'] ?? '',
+                'default_price' => $defaultPrice,
+            ];
+
             $modelYear = filter_var(
                 $_POST['model_year'] ?? null,
                 FILTER_VALIDATE_INT,
@@ -44,24 +54,31 @@
             );
 
             if ($modelYear === false) {
-                http_response_code(422);
-                exit('O ano do modelo é inválido');
-            }
+                $_SESSION['error_message'] = 'Informe um ano de modelo válido.';
 
-            $defaultPrice = $_POST['default_price'] ?? '';
+                header('Location: ?page=motorcycle_create');
+                exit;
+            }
 
             if (!is_numeric($defaultPrice) || (float) $defaultPrice <= 0) {
-                http_response_code(422);
-                exit('O valor padrão é inválido.');
+                $_SESSION['error_message'] = 'Informe um valor padrão válido.';
+
+                header('Location: ?page=motorcycle_create');
+                exit;
             }
 
-            $this->motorcycleModel->create([
+            $created = $this->motorcycleModel->create([
                 'brand' => $brand,
                 'name' => $name,
                 'code' => $code,
                 'model_year' => $modelYear,
                 'default_price' => $defaultPrice,
             ]);
+
+            unset($_SESSION['old_input']);
+            $_SESSION[$created ? 'success_message' : 'error_message'] = $created
+                ? 'Modelo de moto cadastrado com sucesso.'
+                : 'Não foi possível cadastrar o modelo de moto.';
 
             header('Location: ?page=motorcycles');
             exit;
@@ -73,8 +90,10 @@
             $motorcycle = $this->motorcycleModel->findById($id);
 
             if (!$motorcycle) {
-                http_response_code(404);
-                exit('Modelo não encontrado.');
+                $_SESSION['error_message'] = 'Modelo de moto não encontrado.';
+
+                header('Location: ?page=motorcycles');
+                exit;
             }
 
             require __DIR__ . '/../views/motorcycles/edit.php';
@@ -83,6 +102,14 @@
         public function update(): void
         {
             $id = (int) ($_POST['id'] ?? 0);
+            $motorcycle = $this->motorcycleModel->findById($id);
+
+            if (!$motorcycle) {
+                $_SESSION['error_message'] = 'Modelo de moto não encontrado.';
+
+                header('Location: ?page=motorcycles');
+                exit;
+            }
 
             $data = [
                 'brand' => trim($_POST['brand'] ?? ''),
@@ -90,9 +117,26 @@
                 'code' => trim($_POST['code'] ?? ''),
                 'model_year' => (int) ($_POST['model_year'] ?? 0),
                 'default_price' => $_POST['default_price'] ?? '',
+                'active' => (int) $motorcycle['active'],
             ];
 
-            $this->motorcycleModel->update($id, $data);
+            if (
+                $data['model_year'] < 2000
+                || $data['model_year'] > (int) date('Y') + 1
+                || !is_numeric($data['default_price'])
+                || (float) $data['default_price'] <= 0
+            ) {
+                $_SESSION['error_message'] = 'Revise o ano e o valor padrão informados.';
+
+                header('Location: ?page=motorcycle_edit&id=' . $id);
+                exit;
+            }
+
+            $updated = $this->motorcycleModel->update($id, $data);
+
+            $_SESSION[$updated ? 'success_message' : 'error_message'] = $updated
+                ? 'Modelo de moto atualizado com sucesso.'
+                : 'Não foi possível atualizar o modelo de moto.';
 
             header('Location: ?page=motorcycles');
             exit;
@@ -109,18 +153,26 @@
             $active = (int) ($_POST['active'] ?? -1);
 
             if ($id <= 0 || !in_array($active, [0, 1], true)) {
-                http_response_code(422);
-                exit('Dados inválidos.');
+                $_SESSION['error_message'] = 'Não foi possível alterar o status do modelo.';
+
+                header('Location: ?page=motorcycles');
+                exit;
             }
 
             $motorcycle = $this->motorcycleModel->findById($id);
 
             if (!$motorcycle) {
-                http_response_code(404);
-                exit('Modelo não encontrado.');
+                $_SESSION['error_message'] = 'Modelo de moto não encontrado.';
+
+                header('Location: ?page=motorcycles');
+                exit;
             }
 
-            $this->motorcycleModel->updateActive($id, $active);
+            $updated = $this->motorcycleModel->updateActive($id, $active);
+
+            $_SESSION[$updated ? 'success_message' : 'error_message'] = $updated
+                ? ($active === 1 ? 'Modelo ativado com sucesso.' : 'Modelo desativado com sucesso.')
+                : 'Não foi possível alterar o status do modelo.';
 
             header('Location: ?page=motorcycles');
             exit;

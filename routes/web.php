@@ -78,7 +78,15 @@
 
         case 'sale_import':
             $authController->requireRole(['admin']);
-            #$saleController->importCsv();
+            $saleController->showImport();
+            break;
+
+        case 'sale_import_preview':
+            $saleController->previewImport();
+            break;
+
+        case 'sale_import_confirm':
+            $saleController->confirmImport();
             break;
 
         case 'sale_store':
@@ -91,6 +99,13 @@
             break;
 
         case 'sale_update':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                $_SESSION['error_message'] = 'Método não permitido.';
+
+                header('Location: ?page=sales');
+                exit;
+            }
+
             $saleController->update();
             break;
 
@@ -111,6 +126,13 @@
             break;
 
         case 'motorcycle_update':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                $_SESSION['error_message'] = 'Método não permitido.';
+
+                header('Location: ?page=motorcycles');
+                exit;
+            }
+
             $motorcycleController->update();
             break;
 

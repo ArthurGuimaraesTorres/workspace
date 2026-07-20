@@ -23,7 +23,7 @@
         </div>
     </a>
 
-    <a href="?page=sales" class="card module-card text-decoration-none h-100">
+    <a href="?page=motorcycles" class="card module-card text-decoration-none h-100">
         <div class="card-body">
             <div class="module-icon mb-3">
                 <i class="bi bi-speedometer"></i>
